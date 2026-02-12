@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toy Store - Add to Cart</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+    }
+    
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    }
+    
+    header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f0f0f0;
+    }
+    
+    h1 {
+        color: #333;
+        font-size: 2em;
+    }
+    
+    .cart-info {
+        position: relative;
+        font-size: 24px;
+    }
+    
+    .cart-count {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        background: #ff4444;
+        color: white;
+        font-size: 14px;
+        padding: 2px 6px;
+        border-radius: 50%;
+        min-width: 20px;
+        text-align: center;
+    }
+    
+    .message {
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        animation: slideIn 0.3s ease;
+        display: none;
+    }
+    
+    .message.show {
+        display: block;
+    }
+    
+    .message.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    
+    .message.error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    
+    .message.warning {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeeba;
+    }
+    
+    @keyframes slideIn {
+        from {
+            transform: translateY(-20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    .toys-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+    
+    .toy-card {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 20px;
+        transition: transform 0.3s, box-shadow 0.3s;
+        position: relative;
+    }
+    
+    .toy-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .toy-card.out-of-stock {
+        opacity: 0.7;
+        background: #f9f9f9;
+    }
+    
+    .toy-emoji {
+        font-size: 48px;
+        margin-bottom: 10px;
+    }
+    
+    .toy-name {
+        font-size: 1.2em;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 10px;
+    }
+    
+    .toy-price {
+        font-size: 1.3em;
+        color: #4CAF50;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    
+    .stock-status {
+        font-size: 0.9em;
+        margin-bottom: 15px;
+        padding: 5px;
+        border-radius: 4px;
+    }
+    
+    .in-stock {
+        color: #4CAF50;
+        background: #e8f5e8;
+    }
+    
+    .out-of-stock {
+        color: #ff4444;
+        background: #ffe8e8;
+    }
+    
+    .add-to-cart-btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-size: 1em;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .add-to-cart-btn.in-stock {
+        background: #4CAF50;
+        color: white;
+    }
+    
+    .add-to-cart-btn.in-stock:hover {
+        background: #45a049;
+    }
+    
+    .add-to-cart-btn.out-of-stock {
+        background: #ccc;
+        color: #666;
+        cursor: not-allowed;
+    }
+    
+    .selected-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #4CAF50;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.8em;
+        animation: popIn 0.3s ease;
+    }
+    
+    @keyframes popIn {
+        0% { transform: scale(0); }
+        80% { transform: scale(1.2); }
+        100% { transform: scale(1); }
+    }
+    
+    .cart-section {
+        background: #f9f9f9;
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 30px;
+    }
+    
+    .cart-section h2 {
+        color: #333;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .cart-items {
+        min-height: 100px;
+    }
+    
+    .cart-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        background: white;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        animation: slideIn 0.3s ease;
+    }
+    
+    .cart-item-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .cart-item-name {
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .cart-item-price {
+        color: #4CAF50;
+        font-weight: bold;
+    }
+    
+    .remove-btn {
+        background: #ff4444;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    
+    .remove-btn:hover {
+        background: #cc0000;
+    }
+    
+    .empty-cart {
+        text-align: center;
+        color: #999;
+        padding: 30px;
+        font-style: italic;
+    }
+    
+    .cart-total {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 2px solid #e0e0e0;
+        text-align: right;
+        font-size: 1.2em;
+        color: #333;
+    }
+    
+    @media (max-width: 768px) {
+        .container {
+            padding: 20px;
+        }
+        
+        .toys-grid {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+    }
+</style>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧸 Toy Store</h1>
+            <div class="cart-info">
+                <span class="cart-icon">🛒</span>
+                <span id="cartCount" class="cart-count">0</span>
+            </div>
+        </header>
+
+        <div id="message" class="message"></div>
+
+        <div class="toys-grid" id="toysGrid">
+            <!-- Toys will be dynamically inserted here -->
+        </div>
+
+        <div class="cart-section">
+            <h2>Your Cart <span id="cartTitleCount"></span></h2>
+            <div id="cartItems" class="cart-items"></div>
+            <div class="cart-total">
+                <strong>Total:</strong> $<span id="cartTotal">0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toy store data
+const toys = [
+{ id: 1, name: 'Teddy Bear', price: 19.99, emoji: '🧸', inStock: true },
+{ id: 2, name: 'LEGO Set', price: 29.99, emoji: '🏗️', inStock: false },
+{ id: 3, name: 'Toy Car', price: 9.99, emoji: '🚗', inStock: true },
+{ id: 4, name: 'Doll', price: 14.99, emoji: '🎎', inStock: true },
+{ id: 5, name: 'Puzzle', price: 12.99, emoji: '🧩', inStock: true },
+{ id: 6, name: 'Robot', price: 24.99, emoji: '🤖', inStock: true }
+];
+
+// Cart state
+let cart = [];
+
+// DOM Elements
+const toysGrid = document.getElementById('toysGrid');
+const cartCount = document.getElementById('cartCount');
+const cartTitleCount = document.getElementById('cartTitleCount');
+const cartItems = document.getElementById('cartItems');
+const cartTotal = document.getElementById('cartTotal');
+const messageEl = document.getElementById('message');
+
+// Initialize the store
+function initStore() {
+displayToys();
+updateCartDisplay();
+}
+
+// Display all toys using ternary operators
+function displayToys() {
+toysGrid.innerHTML = toys.map(toy => `
+    <div class="toy-card ${toy.inStock ? '' : 'out-of-stock'}" data-id="${toy.id}">
+        <div class="toy-emoji">${toy.emoji}</div>
+        <div class="toy-name">${toy.name}</div>
+        <div class="toy-price">$${toy.price.toFixed(2)}</div>
+        <div class="stock-status ${toy.inStock ? 'in-stock' : 'out-of-stock'}">
+            ${toy.inStock ? '✅ In Stock' : '❌ Out of Stock'}
+        </div>
+        <button 
+            onclick="addToCart(${toy.id})"
+            class="add-to-cart-btn ${toy.inStock ? 'in-stock' : 'out-of-stock'}"
+            ${toy.inStock ? '' : 'disabled'}
+        >
+            <span>${toy.inStock ? '🛒 Add to Cart' : '🚫 Sold Out'}</span>
+        </button>
+        ${isToyInCart(toy.id) ? '<div class="selected-badge">✓ In Cart</div>' : ''}
+    </div>
+`).join('');
+}
+
+// Check if toy is in cart using ternary operator
+function isToyInCart(toyId) {
+return cart.some(item => item.id === toyId) ? true : false;
+}
+
+// Add to cart function with ternary operators
+function addToCart(toyId) {
+const toy = toys.find(t => t.id === toyId);
+
+// Ternary for stock check
+if (!toy.inStock) {
+    showMessage(`${toy.name} is out of stock!`, 'error');
+    return;
+}
+
+// Ternary for duplicate check
+const existingItem = cart.find(item => item.id === toyId);
+
+// Main ternary for adding to cart
+existingItem 
+    ? showMessage(`${toy.name} is already in your cart!`, 'warning')
+    : (cart = [...cart, { ...toy, quantity: 1 }], 
+       showMessage(`${toy.name} added to cart!`, 'success'));
+
+// Update displays using ternary
+updateCartDisplay();
+displayToys(); // Refresh to show/hide selected badge
+}
+
+// Remove from cart
+function removeFromCart(toyId) {
+const toy = toys.find(t => t.id === toyId);
+cart = cart.filter(item => item.id !== toyId);
+
+showMessage(`${toy.name} removed from cart!`, 'warning');
+updateCartDisplay();
+displayToys(); // Refresh to remove selected badge
+}
+
+// Update cart display with multiple ternary operators
+function updateCartDisplay() {
+// Update cart count - ternary for plural
+const itemCount = cart.length;
+cartCount.textContent = itemCount;
+cartCount.style.display = itemCount > 0 ? 'flex' : 'none';
+
+// Update cart title - ternary for count display
+cartTitleCount.textContent = itemCount > 0 ? `(${itemCount} ${itemCount === 1 ? 'item' : 'items'})` : '(Empty)';
+
+// Update cart items - ternary for empty/full cart
+cartItems.innerHTML = cart.length > 0 
+    ? cart.map(item => `
+        <div class="cart-item">
+            <div class="cart-item-info">
+                <span>${getToyEmoji(item.id)}</span>
+                <span class="cart-item-name">${item.name}</span>
+                <span class="cart-item-price">$${item.price.toFixed(2)}</span>
+            </div>
+            <button 
+                onclick="removeFromCart(${item.id})"
+                class="remove-btn"
+            >
+                Remove
+            </button>
+        </div>
+    `).join('')
+    : '<div class="empty-cart">🛒 Your cart is empty</div>';
+
+// Calculate total - using ternary for conditional calculation
+const total = cart.length > 0 
+    ? cart.reduce((sum, item) => sum + item.price, 0)
+    : 0;
+
+cartTotal.textContent = total.toFixed(2);
+}
+
+// Helper function to get toy emoji - using ternary for emoji lookup
+function getToyEmoji(toyId) {
+const toy = toys.find(t => t.id === toyId);
+return toy ? toy.emoji : '🧸';
+}
+
+// Show message with ternary for message type
+function showMessage(text, type = 'success') {
+messageEl.textContent = text;
+messageEl.className = 'message show';
+
+// Ternary for message styling
+messageEl.classList.add(
+    type === 'success' ? 'success' :
+    type === 'error' ? 'error' :
+    type === 'warning' ? 'warning' : 'success'
+);
+
+// Clear message after 3 seconds
+setTimeout(() => {
+    messageEl.classList.remove('show');
+}, 3000);
+}
+
+// Additional ternary operator examples in utility functions
+
+// Format price with discount - ternary for discount calculation
+function formatPrice(price, hasDiscount = false) {
+const discountedPrice = hasDiscount ? price * 0.9 : price;
+return `$${discountedPrice.toFixed(2)}${hasDiscount ? ' (10% off!)' : ''}`;
+}
+
+// Check if cart qualifies for free shipping
+function checkFreeShipping() {
+const total = cart.reduce((sum, item) => sum + item.price, 0);
+return total >= 50 ? '🎉 Free shipping eligible!' : '💰 Add $' + (50 - total).toFixed(2) + ' for free shipping';
+}
+
+// Initialize store when page loads
+document.addEventListener('DOMContentLoaded', initStore);
+existingItem 
+    ? showMessage(`${toy.name} is already in your cart!`, 'warning')
+    : (cart = [...cart, { ...toy, quantity: 1 }], 
+       showMessage(`${toy.name} added to cart!`, 'success'));
+       cartTitleCount.textContent = itemCount > 0 
+    ? `(${itemCount} ${itemCount === 1 ? 'item' : 'items'})` 
+    : '(Empty)';
+    </script>
+</body>
+
+</html>
